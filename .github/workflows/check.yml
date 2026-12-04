@@ -1,0 +1,27 @@
+name check
+
+on
+  push
+    branches [main]
+
+jobs
+  check_main
+    runs-on ubuntu-latest
+    steps
+      - uses actionscheckout@v4
+      - uses actionssetup-python@v5
+        with
+          python-version 3.12
+      - name Prepare in.txt
+        env
+          INPUT_NUMBER ${{ vars.INPUT_NUMBER }}
+        run 
+          if [ ! -f in.txt ]; then
+            if [ -z $INPUT_NUMBER ]; then
+              echo in.txt отсутствует, а переменная INPUT_NUMBER не задана &2
+              exit 2
+            fi
+            printf '%sn' $INPUT_NUMBER  in.txt
+          fi
+      - name Run main.py
+        run python3 main.py
